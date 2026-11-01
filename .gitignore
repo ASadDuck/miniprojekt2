@@ -115,3 +115,9 @@ fabric.properties
 .idea/**/azureSettings.xml
 
 # End of https://www.toptal.com/developers/gitignore/api/pycharm
+.idea/inspectionProfiles/Project_Default.xml
+.idea/inspectionProfiles/profiles_settings.xml
+.idea/miniprojekt2.iml
+.idea/misc.xml
+.idea/modules.xml
+/.idea
