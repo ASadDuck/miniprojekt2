@@ -30,3 +30,10 @@ class Tile:
     def draw(self, surface):
         pg.draw.rect(surface, self.color(), self.rect)
         pg.draw.rect(surface, (180, 180, 180), self.rect, 1)
+
+# TODO
+# Algoritmen (duh)
+# tærrentyper (kunne lige så godt have et tærrentype property, hvor vægge så er -1 ligesom minecraft)
+# altid mulig sti (skal se på java koden for det)
+# Måske implementation af Dijkstra og Breadth First?
+# 
