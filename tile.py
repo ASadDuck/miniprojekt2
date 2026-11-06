@@ -1,4 +1,6 @@
 ﻿import pygame as pg
+
+
 class Tile:
     def __init__(self, x, y, size):
         self.x = x
@@ -17,6 +19,8 @@ class Tile:
         self.parent = None
 
     def fCost(self):
+        if self.start:    return 0
+        if self.obstacle: return -1
         return self.gCost + self.hCost
 
     def color(self):
@@ -30,6 +34,7 @@ class Tile:
     def draw(self, surface):
         pg.draw.rect(surface, self.color(), self.rect)
         pg.draw.rect(surface, (180, 180, 180), self.rect, 1)
+
 
 # TODO
 # Algoritmen (duh)

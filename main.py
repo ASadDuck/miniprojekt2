@@ -1,7 +1,9 @@
 import random
 import sys
 
-import pygame as pg
+import math
+
+import pygame as pg # ensure it's pygame-ce
 import pygame_widgets
 
 import tile
@@ -11,24 +13,29 @@ pg.init()
 # own vars
 screen_size = (500, 500)
 #sys.setrecursionlimit(200000)
-square_size = 25 # increase  recursion limit for squares smaller than 20
+square_size = 25 # increase  recursion limit for squares smaller than 20, can also be any size
+im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name = screen_size[0]/square_size
+if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
+    new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
+    screen_size = (new_size, new_size)
+
+
+print(screen_size)
 tile_dict = {}
 cooldown = 100
 
 # pygame vars and stuff
-screen = pg.display.set_mode((screen_size))
+screen = pg.display.set_mode(screen_size)
 pg.display.set_caption("A* pathfinding")
 clock = pg.time.Clock()
 mouse = pg.mouse
-
+font = pg.font.Font("calibri-regular.ttf", abs(square_size-5))
 
 
 def main():
     last = pg.time.get_ticks()
     running = True
-    create_map()
-    place_start_end()
-    print(tile_dict)
+    map_pipeline()
 
     while running:
         now = pg.time.get_ticks()
@@ -37,21 +44,20 @@ def main():
             if event.type == pg.QUIT:
                 running = False
 
-        if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown :
+        if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
             cur_pos = mouse.get_pos()
-
             tile_dict[(cur_pos[0]//square_size, cur_pos[1]//square_size)].explored = True
 
             last = pg.time.get_ticks()
 
         if mouse.get_pressed(num_buttons=3)[2] and now - last >= cooldown:
-            tile_dict.clear()
-            create_map()
-            place_start_end()
+            map_pipeline()
             last = pg.time.get_ticks()
 
         for tile in tile_dict.values():
             tile.draw(screen)
+            text = font.render(f"{tile.fCost()}", True, (0, 0, 0))
+            screen.blit(text, (tile.x, tile.y))
         
         pg.display.flip()
         clock.tick(60)
@@ -75,6 +81,26 @@ def place_start_end():
         end = random.choice(list(tile_dict.keys()))
     tile_dict[start].start = True
     tile_dict[end].end = True
+
+def place_obstacles(obstacle_num = 20):
+    choice_list = []
+    print()
+    while len(choice_list) < obstacle_num:
+        choice = random.choice(list(tile_dict.keys()))
+        print(choice)
+        if choice not in choice_list or not tile_dict[choice].start or not tile_dict[choice].end:
+            choice_list.append(choice)
+
+    for key in choice_list:
+        tile_dict[key].obstacle = True
+    print(len(choice_list))
+
+def map_pipeline():
+    tile_dict.clear()
+    create_map()
+    place_start_end()
+    place_obstacles()
+
 
 if __name__ == "__main__":
     main()
