@@ -18,7 +18,8 @@ im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
     new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
     screen_size = (new_size, new_size)
-
+open_list = []
+closed_list = []
 
 print(screen_size)
 tile_dict = {}
@@ -36,6 +37,7 @@ def main():
     last = pg.time.get_ticks()
     running = True
     map_pipeline()
+    print(open_list)
 
     while running:
         now = pg.time.get_ticks()
@@ -44,9 +46,12 @@ def main():
             if event.type == pg.QUIT:
                 running = False
 
+
+
         if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
             cur_pos = mouse.get_pos()
-            tile_dict[(cur_pos[0]//square_size, cur_pos[1]//square_size)].explored = True
+            clicked_tile = tile_dict[(cur_pos[0]//square_size, cur_pos[1]//square_size)]
+            if clicked_tile != clicked_tile.obstacle: clicked_tile.explored = True
 
             last = pg.time.get_ticks()
 
@@ -80,6 +85,7 @@ def place_start_end():
     while start == end:
         end = random.choice(list(tile_dict.keys()))
     tile_dict[start].start = True
+    open_list.append(start)
     tile_dict[end].end = True
 
 def place_obstacles(obstacle_num = 20):
@@ -100,6 +106,9 @@ def map_pipeline():
     create_map()
     place_start_end()
     place_obstacles()
+
+def h_cost_est(start_node, end_node):
+    
 
 
 if __name__ == "__main__":
