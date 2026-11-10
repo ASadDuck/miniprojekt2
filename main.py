@@ -47,9 +47,10 @@ def main():
                 running = False
 
         if len(open_list) != 0:
-
-            #sort list code goes here
-            sorted(open_list)
+            new_dict = {}
+            for cord in open_list:
+                new_dict[cord] = tile_dict[cord].fCost()
+            
 
             q = open_list[0]
             open_list.pop(0)
