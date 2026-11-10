@@ -46,6 +46,18 @@ def main():
             if event.type == pg.QUIT:
                 running = False
 
+        if len(open_list) != 0:
+
+            #sort list code goes here
+            sorted(open_list)
+
+            q = open_list[0]
+            open_list.pop(0)
+            for x in range(-1, 1):
+                for y in range(-1, 1):
+                    if not oob((q+x,q+y)) and x != 0 and y != 0 or not q.obstacle:
+                        open_list.append((x,y))
+
 
 
         if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
@@ -107,8 +119,18 @@ def map_pipeline():
     place_start_end()
     place_obstacles()
 
-def h_cost_est(start_node, end_node):
-    
+# def h_cost_est(start_node, end_node):
+#
+
+
+
+
+
+
+def oob(tile):
+    if tile not in tile_dict:
+        return True
+    return False
 
 
 if __name__ == "__main__":
