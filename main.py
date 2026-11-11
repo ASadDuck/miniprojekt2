@@ -4,7 +4,6 @@ import sys
 import math
 
 import pygame as pg # ensure it's pygame-ce
-import pygame_widgets
 
 import tile
 
@@ -18,8 +17,11 @@ im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
     new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
     screen_size = (new_size, new_size)
+
 open_list = []
 closed_list = []
+
+end_tile = (0, 0)
 
 print(screen_size)
 tile_dict = {}
@@ -50,7 +52,11 @@ def main():
             new_dict = {}
             for cord in open_list:
                 new_dict[cord] = tile_dict[cord].fCost()
+            open_list.clear()
+            new_dict = sorted(new_dict.items(), key=lambda t:t[1])
             
+            for item in new_dict:
+                open_list.append(item)
 
             q = open_list[0]
             open_list.pop(0)
@@ -100,6 +106,7 @@ def place_start_end():
     tile_dict[start].start = True
     open_list.append(start)
     tile_dict[end].end = True
+    end_tile = end
 
 def place_obstacles(obstacle_num = 20):
     choice_list = []
