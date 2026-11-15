@@ -62,7 +62,7 @@ def main():
             open_list.pop(0)
             for x in range(-1, 1):
                 for y in range(-1, 1):
-                    if not oob((q+x,q+y)) and x != 0 and y != 0 or not q.obstacle:
+                    if not oob((q[0]+x,q[1]+y)) and x != 0 and y != 0 or not tile_dict[q].obstacle:
                         open_list.append((x,y))
 
 
