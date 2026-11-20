@@ -11,7 +11,7 @@ pg.init()
 
 # own vars
 screen_size = (500, 500)
-#sys.setrecursionlimit(200000)
+# sys.setrecursionlimit(200000)
 square_size = 25 # increase  recursion limit for squares smaller than 20, can also be any size
 im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name = screen_size[0]/square_size
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
@@ -38,24 +38,26 @@ def main():
     last = pg.time.get_ticks()
     running = True
     map_pipeline()
-    print(open_list)
     fin_path = []
 
     while running:
         now = pg.time.get_ticks()
+        #boilerplate
         events = pg.event.get()
         for event in events:
             if event.type == pg.QUIT:
                 running = False
-
+        # our "while" loop in the pseudo, also sorts the list
         if len(open_list) != 0:
             for cord in open_list:
                 tile_dict[cord].hCost = h_cost(cord)
             open_list.sort(key=lambda c: tile_dict[c].fCost())
 
+            # explored tiles go to the closed list
             q = open_list.pop(0)
             closed_list.append(q)
 
+            # if it's at the end, then draw the path, if not, keep checking neighbors
             if q == end_tile:
                 open_list.clear()
                 fin_path.append(end_tile)
@@ -67,7 +69,7 @@ def main():
                     q = momma
                 fin_path.append(start_tile)
             else:
-                for x in range(-1, 2):
+                for x in range(-1, 2): # TWO here, not one, TWO
                     for y in range(-1, 2):
                         if x == 0 and y == 0:
                             continue
@@ -83,29 +85,22 @@ def main():
 
 
 
-        if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
-            cur_pos = mouse.get_pos()
+        # if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
+        #     cur_pos = mouse.get_pos()
+        #
+        #     clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
+        #     if not tile_dict[clicked_tile].obstacle:
+        #         open_list.append(clicked_tile)
+        #
+        #     last = pg.time.get_ticks()
 
-            clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
-            if not tile_dict[clicked_tile].obstacle:
-                open_list.append(clicked_tile)
-
-            last = pg.time.get_ticks()
-
+        #resets board
         if mouse.get_pressed(num_buttons=3)[2] and now - last >= cooldown:
             fin_path.clear()
             map_pipeline()
             last = pg.time.get_ticks()
 
-
-        # if len(fin_path) >= 2:
-        #     print(fin_path)
-        #     pg.draw.lines(screen,
-        #                     (255, 0, 0),
-        #                     False,
-        #                     fin_path, 5)
-
-
+        # draws the tiles with their fcost
         for t in tile_dict.values():
             t.draw(screen)
             text = font.render(f"{t.fCost()}", True, (0, 0, 0))
@@ -126,6 +121,7 @@ def create_map(x=0, y=0):
     create_map(x + square_size, y)
 
 # randomly picks start and end squares
+# ^ writing that like the people reading are stupid or something
 def place_start_end():
     global start_tile
     global end_tile
@@ -139,36 +135,33 @@ def place_start_end():
     tile_dict[end].end = True
     end_tile = end
 
-def place_obstacles(obstacle_num = 20):
+def place_obstacles(obstacle_num = 100):
     choice_list = []
-    print()
     while len(choice_list) < obstacle_num:
         choice = random.choice(list(tile_dict.keys()))
-        print(choice)
         if choice not in choice_list and not tile_dict[choice].start and not tile_dict[choice].end:
             choice_list.append(choice)
 
     for key in choice_list:
         tile_dict[key].obstacle = True
-    print(len(choice_list))
 
+#shitty pipeline, some clears are somewhere else. go hunt
 def map_pipeline():
     open_list.clear()
     closed_list.clear()
-
 
     tile_dict.clear()
     create_map()
     place_start_end()
     place_obstacles()
 
-def h_cost(start_tile):
-    dx = abs(tile_dict[start_tile].x - tile_dict[end_tile].x)
-    dy = abs(tile_dict[start_tile].y - tile_dict[end_tile].y)
-    return tile_dict[start_tile].state() * (dx + dy)
+def h_cost(cur_tile):
+    dx = abs(cur_tile[0] - end_tile[0])
+    dy = abs(cur_tile[1] - end_tile[1])
+    return tile_dict[cur_tile].state() * (dx + dy)
 
 
-
+#for elliott, it's "Out Of Bounds"
 def oob(tile):
     if tile not in tile_dict:
         return True
