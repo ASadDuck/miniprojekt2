@@ -36,6 +36,7 @@ font = pg.font.Font("calibri-regular.ttf", abs(square_size-5))
 
 
 def main():
+
     last = pg.time.get_ticks()
     running = True
     map_pipeline()
@@ -51,6 +52,7 @@ def main():
         if len(open_list) != 0:
             new_dict = {}
             for cord in open_list:
+                tile_dict[cord].hCost = h_cost(cord)
                 new_dict[cord] = tile_dict[cord].fCost()
             open_list.clear()
             new_dict = sorted(new_dict.items(), key=lambda t:t[1])
@@ -62,7 +64,7 @@ def main():
             open_list.pop(0)
             for x in range(-1, 1):
                 for y in range(-1, 1):
-                    if not oob((q[0]+x,q[1]+y)) and x != 0 and y != 0 or not tile_dict[q].obstacle:
+                    if not oob((q[0] + x,q[1] + y)) and x != 0 and y != 0 or not tile_dict[q].obstacle:
                         open_list.append((x,y))
 
 
@@ -127,11 +129,11 @@ def map_pipeline():
     place_start_end()
     place_obstacles()
 
-# def h_cost_est(start_node, end_node):
-#
-
-
-
+def h_cost(start_tile):
+    end_tile = (10, 10)
+    dx = abs(tile_dict[start_tile].x - tile_dict[end_tile].x)
+    dy = abs(tile_dict[start_tile].y - tile_dict[end_tile].y)
+    return tile_dict[start_tile].state() * (dx + dy)
 
 
 

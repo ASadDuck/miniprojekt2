@@ -14,6 +14,10 @@ class Tile:
         self.end = False
         self.obstacle = False
 
+        self.mountain = False
+        self.river = False
+        self.pathway = False
+
         self.gCost = 0
         self.hCost = 0
         self.parent = None
@@ -24,12 +28,19 @@ class Tile:
         return self.gCost + self.hCost
 
     def color(self):
-        if self.start:    return (0, 255, 0)
-        if self.end:      return (255, 0, 0)
-        if self.obstacle: return (10, 10, 10)
-        if self.closed:   return (125, 125, 125)
-        if self.explored: return (150, 255, 150)
+        if self.start:      return (0, 255, 0)
+        if self.end:        return (255, 0, 0)
+        if self.obstacle:   return (10, 10, 10)
+        if self.closed:     return (125, 125, 125)
+        if self.explored:   return (150, 255, 150)
         return (255, 255, 255)
+
+#this is supposed to be the D in hCost
+    def state(self):
+        if self.mountain:   return 4
+        if self.river:      return 2
+        if self.pathway:    return 0.5
+        return 1
 
     def draw(self, surface):
         pg.draw.rect(surface, self.color(), self.rect)
