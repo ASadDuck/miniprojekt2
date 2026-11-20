@@ -39,6 +39,7 @@ def main():
     running = True
     map_pipeline()
     print(open_list)
+    fin_path = []
 
     while running:
         now = pg.time.get_ticks()
@@ -55,27 +56,55 @@ def main():
             q = open_list.pop(0)
             closed_list.append(q)
 
-            for x in range(-1, 2):
-                for y in range(-1, 2):
-                    if x == 0 and y == 0:
-                        continue
-                    n = (q[0] + x, q[1] + y)
-                    if oob(n) or tile_dict[n].obstacle:
-                        continue
-                    open_list.append(n)
-            
+            if q == end_tile:
+                open_list.clear()
+                fin_path.append(end_tile)
+                while tile_dict[q].parent != start_tile:
+                    momma = tile_dict[q].parent
+                    fin_path.append(momma)
+                    tile_dict[momma].explored = False
+                    tile_dict[momma].path = True
+                    q = momma
+                fin_path.append(start_tile)
+            else:
+                for x in range(-1, 2):
+                    for y in range(-1, 2):
+                        if x == 0 and y == 0:
+                            continue
+                        n = (q[0] + x, q[1] + y)
+                        if oob(n) or tile_dict[n].obstacle:
+                            continue
+                        if n in closed_list or n in open_list:
+                            continue
+                        open_list.append(n)
+                        tile_dict[n].explored = True
+                        tile_dict[n].parent = q
+
+
 
 
         if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
             cur_pos = mouse.get_pos()
-            clicked_tile = tile_dict[(cur_pos[0]//square_size, cur_pos[1]//square_size)]
-            if clicked_tile != clicked_tile.obstacle: clicked_tile.explored = True
+
+            clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
+            if not tile_dict[clicked_tile].obstacle:
+                open_list.append(clicked_tile)
 
             last = pg.time.get_ticks()
 
         if mouse.get_pressed(num_buttons=3)[2] and now - last >= cooldown:
+            fin_path.clear()
             map_pipeline()
             last = pg.time.get_ticks()
+
+
+        # if len(fin_path) >= 2:
+        #     print(fin_path)
+        #     pg.draw.lines(screen,
+        #                     (255, 0, 0),
+        #                     False,
+        #                     fin_path, 5)
+
 
         for t in tile_dict.values():
             t.draw(screen)
@@ -98,6 +127,7 @@ def create_map(x=0, y=0):
 
 # randomly picks start and end squares
 def place_start_end():
+    global start_tile
     global end_tile
     start = random.choice(list(tile_dict.keys()))
     end = random.choice(list(tile_dict.keys()))
@@ -105,6 +135,7 @@ def place_start_end():
         end = random.choice(list(tile_dict.keys()))
     tile_dict[start].start = True
     open_list.append(start)
+    start_tile = start
     tile_dict[end].end = True
     end_tile = end
 
@@ -124,6 +155,7 @@ def place_obstacles(obstacle_num = 20):
 def map_pipeline():
     open_list.clear()
     closed_list.clear()
+
 
     tile_dict.clear()
     create_map()

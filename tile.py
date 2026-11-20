@@ -13,6 +13,7 @@ class Tile:
         self.explored = False
         self.end = False
         self.obstacle = False
+        self.path = False
 
         self.mountain = False
         self.river = False
@@ -32,7 +33,8 @@ class Tile:
         if self.end:        return (255, 0, 0)
         if self.obstacle:   return (10, 10, 10)
         if self.closed:     return (125, 125, 125)
-        if self.explored:   return (150, 255, 150)
+        if self.explored:   return (150, 150, 150)
+        if self.path:       return (100, 200, 100)
         return (255, 255, 255)
 
 #this is supposed to be the D in hCost
