@@ -21,8 +21,6 @@ if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the
 open_list = []
 closed_list = []
 
-end_tile = (0, 0)
-
 print(screen_size)
 tile_dict = {}
 cooldown = 100
@@ -50,23 +48,22 @@ def main():
                 running = False
 
         if len(open_list) != 0:
-            new_dict = {}
             for cord in open_list:
                 tile_dict[cord].hCost = h_cost(cord)
-                new_dict[cord] = tile_dict[cord].fCost()
-            open_list.clear()
-            new_dict = sorted(new_dict.items(), key=lambda t:t[1])
+            open_list.sort(key=lambda c: tile_dict[c].fCost())
+
+            q = open_list.pop(0)
+            closed_list.append(q)
+
+            for x in range(-1, 2):
+                for y in range(-1, 2):
+                    if x == 0 and y == 0:
+                        continue
+                    n = (q[0] + x, q[1] + y)
+                    if oob(n) or tile_dict[n].obstacle:
+                        continue
+                    open_list.append(n)
             
-            for item in new_dict:
-                open_list.append(item)
-
-            q = open_list[0]
-            open_list.pop(0)
-            for x in range(-1, 1):
-                for y in range(-1, 1):
-                    if not oob((q[0] + x,q[1] + y)) and x != 0 and y != 0 or not tile_dict[q].obstacle:
-                        open_list.append((x,y))
-
 
 
         if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
@@ -80,10 +77,10 @@ def main():
             map_pipeline()
             last = pg.time.get_ticks()
 
-        for tile in tile_dict.values():
-            tile.draw(screen)
-            text = font.render(f"{tile.fCost()}", True, (0, 0, 0))
-            screen.blit(text, (tile.x, tile.y))
+        for t in tile_dict.values():
+            t.draw(screen)
+            text = font.render(f"{t.fCost()}", True, (0, 0, 0))
+            screen.blit(text, (t.x, t.y))
         
         pg.display.flip()
         clock.tick(60)
@@ -101,6 +98,7 @@ def create_map(x=0, y=0):
 
 # randomly picks start and end squares
 def place_start_end():
+    global end_tile
     start = random.choice(list(tile_dict.keys()))
     end = random.choice(list(tile_dict.keys()))
     while start == end:
@@ -116,7 +114,7 @@ def place_obstacles(obstacle_num = 20):
     while len(choice_list) < obstacle_num:
         choice = random.choice(list(tile_dict.keys()))
         print(choice)
-        if choice not in choice_list or not tile_dict[choice].start or not tile_dict[choice].end:
+        if choice not in choice_list and not tile_dict[choice].start and not tile_dict[choice].end:
             choice_list.append(choice)
 
     for key in choice_list:
@@ -124,13 +122,15 @@ def place_obstacles(obstacle_num = 20):
     print(len(choice_list))
 
 def map_pipeline():
+    open_list.clear()
+    closed_list.clear()
+
     tile_dict.clear()
     create_map()
     place_start_end()
     place_obstacles()
 
 def h_cost(start_tile):
-    end_tile = (10, 10)
     dx = abs(tile_dict[start_tile].x - tile_dict[end_tile].x)
     dy = abs(tile_dict[start_tile].y - tile_dict[end_tile].y)
     return tile_dict[start_tile].state() * (dx + dy)
