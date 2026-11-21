@@ -6,7 +6,7 @@ from math import hypot
 
 import pygame as pg # ensure it's pygame-ce
 import pygame_widgets
-from pygame_widgets.toggle import Toggle
+from pygame_widgets.button import Button
 
 import tile
 
@@ -35,7 +35,11 @@ pg.display.set_caption("A* pathfinding")
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size-5))
-toggle_start = Toggle(screen, 100, 100, 100, 40)
+active = False
+toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
+                      text="Toggle Start", onClick=lambda: startstop(), pressedColour=(200,200,0), colour=(200,0,0),
+                      hoverColour=(200,0,0))
+
 
 def main():
     last = pg.time.get_ticks()
@@ -43,7 +47,7 @@ def main():
     map_pipeline()
     screen = pg.display.set_mode((screen_size[0], screen_size[1]+120))
     fin_path = []
-    active = False
+
 
     while running:
         now = pg.time.get_ticks()
@@ -116,7 +120,8 @@ def main():
             if t.fCost() == float("inf"): text = font.render(f"{"0"}", True, (0, 0, 0))
             else: text = font.render(f"{t.fCost()}", True, (0, 0, 0))
             screen.blit(text, (t.x, t.y))
-        
+
+        pygame_widgets.update(events)
         pg.display.flip()
         clock.tick(60)
 
@@ -172,6 +177,14 @@ def h_cost(cur_tile):
     dy = abs(cur_tile[1] - end_tile[1])
     return int(10 * (dx + dy) + (14 - 2 * 10) * min(dx, dy))
 
+def startstop():
+    global active
+    active = not active
+    if active: color = (0,200,0)
+    else: color = (200,0,0) #not unreachable, your IDE lies to you
+    toggle_start.hoverColour = color
+    toggle_start.colour = color
+    toggle_start.inactiveColour = color
 
 #for elliott, it's "Out Of Bounds"
 def oob(tile):
