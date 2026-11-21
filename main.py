@@ -2,8 +2,11 @@ import random
 import sys
 
 import math
+from math import hypot
 
 import pygame as pg # ensure it's pygame-ce
+import pygame_widgets
+from pygame_widgets.toggle import Toggle
 
 import tile
 
@@ -11,8 +14,8 @@ pg.init()
 
 # own vars
 screen_size = (500, 500)
-# sys.setrecursionlimit(200000)
-square_size = 25 # increase  recursion limit for squares smaller than 20, can also be any size
+sys.setrecursionlimit(200000)
+square_size = 40 # increase  recursion limit for squares smaller than 20, can also be any size
 im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name = screen_size[0]/square_size
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
     new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
@@ -23,7 +26,8 @@ closed_list = []
 
 print(screen_size)
 tile_dict = {}
-cooldown = 100
+cooldown = 150
+object_count = 10
 
 # pygame vars and stuff
 screen = pg.display.set_mode(screen_size)
@@ -31,14 +35,15 @@ pg.display.set_caption("A* pathfinding")
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size-5))
-
+toggle_start = Toggle(screen, 100, 100, 100, 40)
 
 def main():
-
     last = pg.time.get_ticks()
     running = True
     map_pipeline()
+    screen = pg.display.set_mode((screen_size[0], screen_size[1]+120))
     fin_path = []
+    active = False
 
     while running:
         now = pg.time.get_ticks()
@@ -47,8 +52,9 @@ def main():
         for event in events:
             if event.type == pg.QUIT:
                 running = False
+
         # our "while" loop in the pseudo, also sorts the list
-        if len(open_list) != 0:
+        if len(open_list) != 0 and active:
             for cord in open_list:
                 tile_dict[cord].hCost = h_cost(cord)
             open_list.sort(key=lambda c: tile_dict[c].fCost())
@@ -76,11 +82,16 @@ def main():
                         n = (q[0] + x, q[1] + y)
                         if oob(n) or tile_dict[n].obstacle:
                             continue
-                        if n in closed_list or n in open_list:
+                        if n in closed_list:
                             continue
-                        open_list.append(n)
+                        new_gCost = tile_dict[q].gCost + round(hypot(x, y) * 10)
+                        if new_gCost >= tile_dict[n].gCost:
+                            continue
+                        tile_dict[n].gCost = new_gCost
                         tile_dict[n].explored = True
                         tile_dict[n].parent = q
+                        if n not in open_list:
+                            open_list.append(n)
 
 
 
@@ -130,6 +141,7 @@ def place_start_end():
     while start == end:
         end = random.choice(list(tile_dict.keys()))
     tile_dict[start].start = True
+    tile_dict[start].gCost = 0
     open_list.append(start)
     start_tile = start
     tile_dict[end].end = True
@@ -153,12 +165,12 @@ def map_pipeline():
     tile_dict.clear()
     create_map()
     place_start_end()
-    place_obstacles()
+    place_obstacles(object_count)
 
 def h_cost(cur_tile):
     dx = abs(cur_tile[0] - end_tile[0])
     dy = abs(cur_tile[1] - end_tile[1])
-    return tile_dict[cur_tile].state() * (dx + dy) * 10
+    return int(10 * (dx + dy) + (14 - 2 * 10) * min(dx, dy))
 
 
 #for elliott, it's "Out Of Bounds"
