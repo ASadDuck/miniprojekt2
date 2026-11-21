@@ -84,7 +84,6 @@ def main():
 
 
 
-
         # if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
         #     cur_pos = mouse.get_pos()
         #
@@ -103,7 +102,8 @@ def main():
         # draws the tiles with their fcost
         for t in tile_dict.values():
             t.draw(screen)
-            text = font.render(f"{t.fCost()}", True, (0, 0, 0))
+            if t.fCost() == float("inf"): text = font.render(f"{"0"}", True, (0, 0, 0))
+            else: text = font.render(f"{t.fCost()}", True, (0, 0, 0))
             screen.blit(text, (t.x, t.y))
         
         pg.display.flip()
@@ -158,7 +158,7 @@ def map_pipeline():
 def h_cost(cur_tile):
     dx = abs(cur_tile[0] - end_tile[0])
     dy = abs(cur_tile[1] - end_tile[1])
-    return tile_dict[cur_tile].state() * (dx + dy)
+    return tile_dict[cur_tile].state() * (dx + dy) * 10
 
 
 #for elliott, it's "Out Of Bounds"
