@@ -36,13 +36,13 @@ cooldown = 150
 # pygame vars and stuff
 screen = pg.display.set_mode(screen_size)
 pg.display.set_caption("A* pathfinding | CHRISTMAS EDITION!")
-icon = pg.image.load("templogo.png")
+icon = pg.image.load("sprites/templogo.png")
 pg.display.set_icon(icon)
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 1.1.0", color=(40,40,40), antialias=True)
+ver_text = ver_font.render(f"version number 1.1.1", color=(40,40,40), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
