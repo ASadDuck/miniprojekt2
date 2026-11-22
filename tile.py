@@ -43,6 +43,18 @@ class Tile:
 
         return (255, 255, 255)
 
+    def sprite(self):
+        if self.start:      return "start.png"
+        if self.end:        return "endhouse.png"
+        # if self.pathway:    return (71, 42, 31) couldnt think of anything for this one
+        if self.ice:      return "ice.png"
+        if self.wice:   return "brittle_ice.png"
+        if self.krampus:       return "krampus.png"
+
+        return "snow_clear.png"
+
+
+
     def state(self):
         if self.wice:   return 4
         if self.ice:      return 2
@@ -52,7 +64,9 @@ class Tile:
 
     def draw(self, surface):
         pg.draw.rect(surface, self.color(), self.rect)
-        # pg.draw.rect(surface, (180, 180, 180), self.rect, 1)
+        pg.draw.rect(surface, (180, 180, 180), self.rect, 1) #adds borders, would mess with sprites
+
+
 
     def reset(self):
         self.__init__(self.x, self.y, self.size)

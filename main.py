@@ -1,5 +1,6 @@
 import random
 import sys
+import os
 
 import math
 from math import hypot
@@ -17,13 +18,14 @@ pg.init()
 # own vars
 screen_size = (500, 500)
 sys.setrecursionlimit(200000)
-square_size = 25 # increase  recursion limit for squares smaller than 20, can also be any size
+square_size = 50 # increase  recursion limit for squares smaller than 20, can also be any size
 im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name = screen_size[0]/square_size
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
     new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
     screen_size = (new_size, new_size)
 active = False
 mouse_paint = None
+christmas = True
 
 open_list = []
 closed_list = []
@@ -36,13 +38,13 @@ cooldown = 150
 # pygame vars and stuff
 screen = pg.display.set_mode(screen_size)
 pg.display.set_caption("A* pathfinding | CHRISTMAS EDITION!")
-icon = pg.image.load("sprites/templogo.png")
+icon = pg.image.load("templogo.png")
 pg.display.set_icon(icon)
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 1.1.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render(f"version number 1.2.1", color=(40,40,40), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
@@ -60,6 +62,16 @@ obst_slider = Slider(screen, 0, screen_size[1]+60, screen_size[0] // 3, 30, hand
 num_output = TextBox(screen, screen_size[1]/2-obst_slider.getWidth()/3-10, obst_slider.getY(), obst_slider.getWidth()/3+10, obst_slider.getHeight()+10,
                          fontSize=25, textHAlign="centre", font=font)
 num_output.disable()
+
+#image stuff
+image_list = os.listdir("sprites")
+treated_images = {}
+for image in image_list:
+    print(image)
+    curmage = pg.image.load(f"sprites/{image}").convert()
+    curmage = pg.transform.smoothscale(curmage, (square_size, square_size))
+    curmage.set_colorkey((0,0,0))
+    treated_images[image] = curmage
 
 def main():
     last = pg.time.get_ticks()
@@ -157,6 +169,12 @@ def main():
             t.draw(screen)
             if t.fCost() == float("inf"): text = font.render("0", True, (0, 0, 0))
             else: text = font.render(f"{t.fCost()}", True, (0, 0, 0))
+
+            if christmas:
+                if not t.obstacle:
+                    screen.blit(treated_images[t.sprite()], (t.x, t.y))
+                if t.explored and not t.start and not t.end:
+                    screen.blit(treated_images["explored.png"], (t.x, t.y))
             screen.blit(text, (t.x, t.y))
 
         screen.blit(ver_text, (0, screen.get_height()-ver_text.get_height()))
