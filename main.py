@@ -6,7 +6,7 @@ from math import hypot
 
 import pygame as pg # ensure it's pygame-ce
 import pygame_widgets
-from pygame_widgets.button import Button
+from pygame_widgets.button import Button, ButtonArray
 
 import tile
 
@@ -20,9 +20,12 @@ im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
     new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
     screen_size = (new_size, new_size)
+active = False
+mouse_paint = None
 
 open_list = []
 closed_list = []
+choice_list = []
 
 print(screen_size)
 tile_dict = {}
@@ -35,11 +38,14 @@ pg.display.set_caption("A* pathfinding")
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size-5))
-active = False
+
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
                       text="Toggle Start", onClick=lambda: startstop(), pressedColour=(200,200,0), colour=(200,0,0),
                       hoverColour=(200,0,0))
 
+painting_array = ButtonArray(screen, screen_size[0]//2, screen_size[1], screen_size[0] // 2, 120, (2,2),
+                             texts=("clear","obst","start","end"),border=10,
+                             onClicks=(lambda: set_paint("clear"),lambda: set_paint("obst"),lambda: set_paint("start"),lambda: set_paint("end")))
 
 def main():
     last = pg.time.get_ticks()
@@ -47,7 +53,6 @@ def main():
     map_pipeline()
     screen = pg.display.set_mode((screen_size[0], screen_size[1]+120))
     fin_path = []
-
 
     while running:
         now = pg.time.get_ticks()
@@ -99,14 +104,21 @@ def main():
 
 
 
-        # if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
-        #     cur_pos = mouse.get_pos()
-        #
-        #     clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
-        #     if not tile_dict[clicked_tile].obstacle:
-        #         open_list.append(clicked_tile)
-        #
-        #     last = pg.time.get_ticks()
+        if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
+            cur_pos = mouse.get_pos()
+
+            clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
+            last = pg.time.get_ticks()
+            print(f"tile: {clicked_tile}, paint: {mouse_paint}")
+            if oob(clicked_tile):
+                continue
+            if mouse_paint == "start":
+                swap_start(clicked_tile)
+                start_tile = clicked_tile
+            if mouse_paint == "obst" and not tile_dict[clicked_tile].start and not tile_dict[clicked_tile].end:
+                tile_dict[clicked_tile].obstacle = True
+
+
 
         #resets board
         if mouse.get_pressed(num_buttons=3)[2] and now - last >= cooldown:
@@ -137,8 +149,7 @@ def create_map(x=0, y=0):
     create_map(x + square_size, y)
 
 # randomly picks start and end squares
-# ^ writing that like the people reading are stupid or something
-def place_start_end():
+def random_start_end():
     global start_tile
     global end_tile
     start = random.choice(list(tile_dict.keys()))
@@ -152,8 +163,21 @@ def place_start_end():
     tile_dict[end].end = True
     end_tile = end
 
+def swap_start(t):
+    if t == start_tile or oob(t): return
+    if len(open_list) > 1:
+        open_list.clear()
+        closed_list.clear()
+    open_list.append(t)
+    tile_dict[start_tile].gCost = float("inf")
+    tile_dict[start_tile].start = False
+    tile_dict[t].gCost = 0
+    tile_dict[t].start = True
+
+
+
 def place_obstacles(obstacle_num = 100):
-    choice_list = []
+    global choice_list
     while len(choice_list) < obstacle_num:
         choice = random.choice(list(tile_dict.keys()))
         if choice not in choice_list and not tile_dict[choice].start and not tile_dict[choice].end:
@@ -162,14 +186,18 @@ def place_obstacles(obstacle_num = 100):
     for key in choice_list:
         tile_dict[key].obstacle = True
 
+def manual_object(t):
+    t.obstacle = True
+
 #shitty pipeline, some clears are somewhere else. go hunt
 def map_pipeline():
     open_list.clear()
     closed_list.clear()
 
+
     tile_dict.clear()
     create_map()
-    place_start_end()
+    random_start_end()
     place_obstacles(object_count)
 
 def h_cost(cur_tile):
@@ -185,6 +213,12 @@ def startstop():
     toggle_start.hoverColour = color
     toggle_start.colour = color
     toggle_start.inactiveColour = color
+
+def set_paint(state):
+    global mouse_paint
+    mouse_paint = state
+
+
 
 #for elliott, it's "Out Of Bounds"
 def oob(tile):

@@ -37,7 +37,6 @@ class Tile:
         if self.path:       return (100, 200, 100)
         return (255, 255, 255)
 
-#this is supposed to be the D in hCost
     def state(self):
         if self.mountain:   return 4
         if self.river:      return 2
