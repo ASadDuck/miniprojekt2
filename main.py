@@ -7,6 +7,8 @@ from math import hypot
 import pygame as pg # ensure it's pygame-ce
 import pygame_widgets
 from pygame_widgets.button import Button, ButtonArray
+from pygame_widgets.slider import Slider
+from pygame_widgets.textbox import TextBox
 
 import tile
 
@@ -25,29 +27,39 @@ mouse_paint = None
 
 open_list = []
 closed_list = []
+# object_perc = 25 replaced with the value from obstslider
 
 print(screen_size)
 tile_dict = {}
 cooldown = 150
-object_count = 10
 
 # pygame vars and stuff
 screen = pg.display.set_mode(screen_size)
-pg.display.set_caption("A* pathfinding")
+pg.display.set_caption("A* pathfinding | CHRISTMAS EDITION!")
+icon = pg.image.load("templogo.png")
+pg.display.set_icon(icon)
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 1.0.0", color=(40,40,40), antialias=True)
+ver_text = ver_font.render(f"version number 1.1.0", color=(40,40,40), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
                       text="Toggle Start", onClick=lambda: startstop(), pressedColour=(200,200,0), colour=(200,0,0),
-                      hoverColour=(200,0,0))
+                      hoverColour=(200,0,0), textHAlign= "centre")
 
-painting_array = ButtonArray(screen, screen_size[0]//2, screen_size[1], screen_size[0] // 2, 120, (2,2),
-                             texts=("clear","obst","start","end"),border=10,
-                             onClicks=(lambda: set_paint("clear"),lambda: set_paint("obst"),lambda: set_paint("start"),lambda: set_paint("end")))
+painting_array = ButtonArray(screen, screen_size[0]//2, screen_size[1], screen_size[0] // 2, 120, (2,4), textHAlign= "centre",
+                             texts=("Start","Clear",    "Pathway",  "Weak Ice",
+                                    "End",  "Obstacle", "Ice",    "Krampus"),border=5,
+                             onClicks=(lambda: set_paint("start"),lambda: set_paint("clear"),lambda: set_paint("path"),lambda: set_paint("Wice"),
+                                       lambda: set_paint("end"),lambda: set_paint("obst"),lambda: set_paint("ice"),lambda: set_paint("krampus")))
+
+#sliders are impossible to make pretty, im giving up NOW. know i tried
+obst_slider = Slider(screen, 0, screen_size[1]+60, screen_size[0] // 3, 30, handleRadius=15, min=0, max=100, step=1, initial=25)
+num_output = TextBox(screen, screen_size[1]/2-obst_slider.getWidth()/3-10, obst_slider.getY(), obst_slider.getWidth()/3+10, obst_slider.getHeight()+10,
+                         fontSize=25, textHAlign="centre", font=font)
+num_output.disable()
 
 def main():
     last = pg.time.get_ticks()
@@ -124,9 +136,16 @@ def main():
                 tile_dict[clicked_tile].obstacle = True
             if mouse_paint == "clear":
                 tile_dict[clicked_tile].reset()
+            if mouse_paint == "path":
+                tile_dict[clicked_tile].pathway = True
+            if mouse_paint == "ice":
+                tile_dict[clicked_tile].ice = True
+            if mouse_paint == "Wice":
+                tile_dict[clicked_tile].wice = True
+            if mouse_paint == "krampus":
+                tile_dict[clicked_tile].krampus = True
 
-
-
+        num_output.setText(f"{obst_slider.getValue()}%")
         #resets board
         if mouse.get_pressed(num_buttons=3)[2] and now - last >= cooldown:
             fin_path.clear()
@@ -136,7 +155,7 @@ def main():
         # draws the tiles with their fcost
         for t in tile_dict.values():
             t.draw(screen)
-            if t.fCost() == float("inf"): text = font.render(f"{"0"}", True, (0, 0, 0))
+            if t.fCost() == float("inf"): text = font.render("0", True, (0, 0, 0))
             else: text = font.render(f"{t.fCost()}", True, (0, 0, 0))
             screen.blit(text, (t.x, t.y))
 
@@ -196,8 +215,11 @@ def swap_end(t):
     tile_dict[t].obstacle = False
 
 
-def place_obstacles(obstacle_num = 100):
+def place_obstacles(obstacle_per = 30):
     choice_list = []
+    obstacle_num = len(tile_dict) * (obstacle_per/100)
+    if len(tile_dict) <= obstacle_num:
+        obstacle_num = len(tile_dict) - 2
     while len(choice_list) < obstacle_num:
         choice = random.choice(list(tile_dict.keys()))
         if choice not in choice_list and not tile_dict[choice].start and not tile_dict[choice].end:
@@ -218,12 +240,12 @@ def map_pipeline():
     tile_dict.clear()
     create_map()
     random_start_end()
-    place_obstacles(object_count)
+    place_obstacles(obst_slider.getValue())
 
 def h_cost(cur_tile):
     dx = abs(cur_tile[0] - end_tile[0])
     dy = abs(cur_tile[1] - end_tile[1])
-    return int(10 * (dx + dy) + (14 - 2 * 10) * min(dx, dy))
+    return int(10 * (dx + dy) + (14 - 2 * 10) * min(dx, dy)) * tile_dict[cur_tile].state()
 
 def startstop():
     global active
@@ -237,7 +259,6 @@ def startstop():
 def set_paint(state):
     global mouse_paint
     mouse_paint = state
-
 
 
 #for elliott, it's "Out Of Bounds"

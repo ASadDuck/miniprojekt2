@@ -9,15 +9,16 @@ class Tile:
         self.rect = pg.Rect(x, y, size, size)
 
         self.closed = False
-        self.start = False
+        self.start = False      #opt 1
         self.explored = False
-        self.end = False
-        self.obstacle = False
-        self.path = False
+        self.end = False        #opt 2
+        self.obstacle = False   #opt 4
+        self.path = False       #opt 3
 
-        self.mountain = False
-        self.river = False
-        self.pathway = False
+        self.krampus = False       #opt 8
+        self.wice = False   #opt 7
+        self.ice = False      #opt 6
+        self.pathway = False    #opt 5
 
         self.gCost = float("inf")
         self.hCost = 0
@@ -32,20 +33,26 @@ class Tile:
         if self.start:      return (0, 255, 0)
         if self.end:        return (255, 0, 0)
         if self.obstacle:   return (10, 10, 10)
-        if self.closed:     return (125, 125, 125)
         if self.explored:   return (150, 150, 150)
-        if self.path:       return (100, 200, 100)
+        if self.pathway:    return (71, 42, 31)
+        if self.ice:      return (0, 0, 200)
+        if self.wice:   return (120, 120, 120)
+        if self.krampus:       return (255, 0, 0)
+        if self.path:       return (100, 200, 100) #technically clear but wtv
+        if self.closed:     return (125, 125, 125)
+
         return (255, 255, 255)
 
     def state(self):
-        if self.mountain:   return 4
-        if self.river:      return 2
-        if self.pathway:    return 0.5
+        if self.wice:   return 4
+        if self.ice:      return 2
+        if self.pathway:    return 0.3
+        if self.krampus:       return 999999
         return 1
 
     def draw(self, surface):
         pg.draw.rect(surface, self.color(), self.rect)
-        pg.draw.rect(surface, (180, 180, 180), self.rect, 1)
+        # pg.draw.rect(surface, (180, 180, 180), self.rect, 1)
 
     def reset(self):
         self.__init__(self.x, self.y, self.size)
