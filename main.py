@@ -15,7 +15,7 @@ pg.init()
 # own vars
 screen_size = (500, 500)
 sys.setrecursionlimit(200000)
-square_size = 40 # increase  recursion limit for squares smaller than 20, can also be any size
+square_size = 25 # increase  recursion limit for squares smaller than 20, can also be any size
 im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name = screen_size[0]/square_size
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
     new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
@@ -25,7 +25,6 @@ mouse_paint = None
 
 open_list = []
 closed_list = []
-choice_list = []
 
 print(screen_size)
 tile_dict = {}
@@ -37,7 +36,10 @@ screen = pg.display.set_mode(screen_size)
 pg.display.set_caption("A* pathfinding")
 clock = pg.time.Clock()
 mouse = pg.mouse
-font = pg.font.Font("calibri-regular.ttf", abs(square_size-5))
+font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
+ver_font = pg.font.Font("calibri-regular.ttf", 20)
+ver_text = ver_font.render(f"version number 1.0.0", color=(40,40,40), antialias=True)
+
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
                       text="Toggle Start", onClick=lambda: startstop(), pressedColour=(200,200,0), colour=(200,0,0),
@@ -62,6 +64,8 @@ def main():
             if event.type == pg.QUIT:
                 running = False
 
+        # noinspection unreachable-code
+        # ^gotta be there or my IDE thinks it's unreachable
         # our "while" loop in the pseudo, also sorts the list
         if len(open_list) != 0 and active:
             for cord in open_list:
@@ -110,13 +114,16 @@ def main():
             clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
             last = pg.time.get_ticks()
             print(f"tile: {clicked_tile}, paint: {mouse_paint}")
-            if oob(clicked_tile):
+            if oob(clicked_tile) or active:
                 continue
             if mouse_paint == "start":
                 swap_start(clicked_tile)
-                start_tile = clicked_tile
+            if mouse_paint == "end":
+                swap_end(clicked_tile)
             if mouse_paint == "obst" and not tile_dict[clicked_tile].start and not tile_dict[clicked_tile].end:
                 tile_dict[clicked_tile].obstacle = True
+            if mouse_paint == "clear":
+                tile_dict[clicked_tile].reset()
 
 
 
@@ -133,6 +140,7 @@ def main():
             else: text = font.render(f"{t.fCost()}", True, (0, 0, 0))
             screen.blit(text, (t.x, t.y))
 
+        screen.blit(ver_text, (0, screen.get_height()-ver_text.get_height()))
         pygame_widgets.update(events)
         pg.display.flip()
         clock.tick(60)
@@ -164,20 +172,32 @@ def random_start_end():
     end_tile = end
 
 def swap_start(t):
+    global start_tile
     if t == start_tile or oob(t): return
-    if len(open_list) > 1:
-        open_list.clear()
-        closed_list.clear()
-    open_list.append(t)
+
     tile_dict[start_tile].gCost = float("inf")
     tile_dict[start_tile].start = False
+    start_tile = t
     tile_dict[t].gCost = 0
     tile_dict[t].start = True
 
+    open_list.clear()
+    closed_list.clear()
+    open_list.append(t)
+    tile_dict[t].obstacle = False
+
+def swap_end(t):
+    global end_tile
+    if t == end_tile or oob(t): return
+
+    tile_dict[end_tile].end = False
+    end_tile = t
+    tile_dict[t].end = True
+    tile_dict[t].obstacle = False
 
 
 def place_obstacles(obstacle_num = 100):
-    global choice_list
+    choice_list = []
     while len(choice_list) < obstacle_num:
         choice = random.choice(list(tile_dict.keys()))
         if choice not in choice_list and not tile_dict[choice].start and not tile_dict[choice].end:

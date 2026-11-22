@@ -47,3 +47,6 @@ class Tile:
         pg.draw.rect(surface, self.color(), self.rect)
         pg.draw.rect(surface, (180, 180, 180), self.rect, 1)
 
+    def reset(self):
+        self.__init__(self.x, self.y, self.size)
+
