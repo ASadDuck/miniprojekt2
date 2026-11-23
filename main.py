@@ -25,7 +25,7 @@ if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the
     screen_size = (new_size, new_size)
 active = False
 mouse_paint = None
-christmas = True
+
 
 open_list = []
 closed_list = []
@@ -37,14 +37,16 @@ cooldown = 150
 
 # pygame vars and stuff
 screen = pg.display.set_mode(screen_size)
+# surface = pg.Surface(screen_size, pg.SRCALPHA) # surely it'll be useful this time (it wasnt, i just feel bad deleting it again)
 pg.display.set_caption("A* pathfinding | CHRISTMAS EDITION!")
 icon = pg.image.load("templogo.png")
 pg.display.set_icon(icon)
+# christmas_mode_image = pg.image.load("christmas_hat.png") # found a better solution that doesnt use this, great, awesome, good
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 1.3.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render(f"version number 2.0.0", color=(40,40,40), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
@@ -53,9 +55,10 @@ toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
 
 painting_array = ButtonArray(screen, screen_size[0]//2, screen_size[1], screen_size[0] // 2, 120, (2,4), textHAlign= "centre",
                              texts=("Start","Clear",    "Pathway",  "Weak Ice",
-                                    "End",  "Obstacle", "Ice",    "Krampus"),border=5,
+                                    "End",  "Obstacle", "Ice",      "Krampus"),border=5,
                              onClicks=(lambda: set_paint("start"),lambda: set_paint("clear"),lambda: set_paint("path"),lambda: set_paint("Wice"),
                                        lambda: set_paint("end"),lambda: set_paint("obst"),lambda: set_paint("ice"),lambda: set_paint("krampus")))
+
 
 #sliders are impossible to make pretty, im giving up NOW. know i tried
 obst_slider = Slider(screen, 0, screen_size[1]+60, screen_size[0] // 3, 30, handleRadius=15, min=0, max=100, step=1, initial=25)
@@ -93,9 +96,11 @@ def main():
     map_pipeline()
     screen = pg.display.set_mode((screen_size[0], screen_size[1]+120))
     fin_path = []
+    christmas = False
 
     while running:
         now = pg.time.get_ticks()
+        keys_pressed = pg.key.get_pressed()
         #boilerplate
         events = pg.event.get()
         for event in events:
@@ -158,16 +163,21 @@ def main():
             if mouse_paint == "end":
                 swap_end(clicked_tile)
             if mouse_paint == "obst" and not tile_dict[clicked_tile].start and not tile_dict[clicked_tile].end:
+                tile_dict[clicked_tile].reset()
                 tile_dict[clicked_tile].obstacle = True
             if mouse_paint == "clear":
                 tile_dict[clicked_tile].reset()
             if mouse_paint == "path":
+                tile_dict[clicked_tile].reset()
                 tile_dict[clicked_tile].pathway = True
             if mouse_paint == "ice":
+                tile_dict[clicked_tile].reset()
                 tile_dict[clicked_tile].ice = True
             if mouse_paint == "Wice":
+                tile_dict[clicked_tile].reset()
                 tile_dict[clicked_tile].wice = True
             if mouse_paint == "krampus":
+                tile_dict[clicked_tile].reset()
                 tile_dict[clicked_tile].krampus = True
 
         num_output.setText(f"{obst_slider.getValue()}%")
@@ -175,6 +185,10 @@ def main():
         if mouse.get_pressed(num_buttons=3)[2] and now - last >= cooldown:
             fin_path.clear()
             map_pipeline()
+            last = pg.time.get_ticks()
+
+        if keys_pressed[pg.K_c] and now - last >= cooldown/2:
+            christmas = not christmas
             last = pg.time.get_ticks()
 
         # draws the tiles with their fcost
@@ -198,7 +212,6 @@ def main():
             screen.blit(text, (t.x, t.y))
 
         screen.blit(ver_text, (0, screen.get_height()-ver_text.get_height()))
-
         pygame_widgets.update(events)
         pg.display.flip()
         clock.tick(60)
@@ -305,7 +318,6 @@ def oob(tile):
     if tile not in tile_dict:
         return True
     return False
-
 
 if __name__ == "__main__":
     main()
