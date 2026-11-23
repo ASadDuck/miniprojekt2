@@ -44,7 +44,7 @@ clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 1.2.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render(f"version number 1.3.1", color=(40,40,40), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
@@ -66,12 +66,26 @@ num_output.disable()
 #image stuff
 image_list = os.listdir("sprites")
 treated_images = {}
+explored_images = {}
+fin_images = {}
 for image in image_list:
     print(image)
     curmage = pg.image.load(f"sprites/{image}").convert()
     curmage = pg.transform.smoothscale(curmage, (square_size, square_size))
     curmage.set_colorkey((0,0,0))
     treated_images[image] = curmage
+
+#should have just done borders to begin with, still works, just very ugly
+    # explorages = curmage.copy()
+    # explorages.fill((20,20,20), special_flags=pg.BLEND_RGB_ADD)
+    # explorages.set_colorkey((20,20,20))
+    # explored_images[image] = explorages
+    #
+    # finages = curmage.copy()
+    # finages.fill((0,200,0), special_flags=pg.BLEND_RGB_ADD)
+    # finages.set_colorkey((0,200,0))
+    # fin_images[image] = finages
+
 
 def main():
     last = pg.time.get_ticks()
@@ -131,7 +145,6 @@ def main():
                             open_list.append(n)
 
 
-
         if mouse.get_pressed(num_buttons=3)[0] and now - last >= cooldown/2:
             cur_pos = mouse.get_pos()
 
@@ -172,12 +185,20 @@ def main():
 
             if christmas:
                 if not t.obstacle:
-                    screen.blit(treated_images[t.sprite()], (t.x, t.y))
-                if t.explored and not t.start and not t.end:
-                    screen.blit(treated_images["explored.png"], (t.x, t.y))
+                    if t.path:
+                        # screen.blit(fin_images[t.sprite()], (t.x, t.y))
+                        screen.blit(treated_images[t.sprite()], (t.x, t.y))
+                        pg.draw.rect(screen, (0, 200, 0), t.rect, 3)
+                    elif t.explored and not t.start and not t.end:
+                        # screen.blit(explored_images[t.sprite()], (t.x, t.y))
+                        screen.blit(treated_images[t.sprite()], (t.x, t.y))
+                        pg.draw.rect(screen, (20, 20, 20), t.rect, 3)
+                    else:
+                        screen.blit(treated_images[t.sprite()], (t.x, t.y))
             screen.blit(text, (t.x, t.y))
 
         screen.blit(ver_text, (0, screen.get_height()-ver_text.get_height()))
+
         pygame_widgets.update(events)
         pg.display.flip()
         clock.tick(60)

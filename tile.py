@@ -35,9 +35,9 @@ class Tile:
         if self.obstacle:   return (10, 10, 10)
         if self.explored:   return (150, 150, 150)
         if self.pathway:    return (71, 42, 31)
-        if self.ice:      return (0, 0, 200)
-        if self.wice:   return (120, 120, 120)
-        if self.krampus:       return (255, 0, 0)
+        if self.ice:        return (0, 0, 200)
+        if self.wice:       return (120, 120, 120)
+        if self.krampus:    return (255, 0, 0)
         if self.path:       return (100, 200, 100) #technically clear but wtv
         if self.closed:     return (125, 125, 125)
 
@@ -47,9 +47,9 @@ class Tile:
         if self.start:      return "start.png"
         if self.end:        return "endhouse.png"
         # if self.pathway:    return (71, 42, 31) couldnt think of anything for this one
-        if self.ice:      return "ice.png"
-        if self.wice:   return "brittle_ice.png"
-        if self.krampus:       return "krampus.png"
+        if self.ice:        return "ice.png"
+        if self.wice:       return "brittle_ice.png"
+        if self.krampus:    return "krampus.png"
 
         return "snow_clear.png"
 
@@ -64,7 +64,7 @@ class Tile:
 
     def draw(self, surface):
         pg.draw.rect(surface, self.color(), self.rect)
-        pg.draw.rect(surface, (180, 180, 180), self.rect, 1) #adds borders, would mess with sprites
+        pg.draw.rect(surface, (180, 180, 180), self.rect, 1) #adds borders, could mess with sprites (it doesnt, the images are above the borders)
 
 
 
