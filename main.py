@@ -15,10 +15,14 @@ import tile
 
 pg.init()
 
+# sys.setrecursionlimit(200000)
+
+"ATTENTION!!!! VARS YOU SHOULD CHANGE AND PLAY AROUND WITH HERE"
+square_size = 50 # increase  recursion limit for squares smaller than 20, can also be any size
+"yeah that's it, everything else can be fiddled with in the program"
+
 # own vars
 screen_size = (500, 500)
-sys.setrecursionlimit(200000)
-square_size = 50 # increase  recursion limit for squares smaller than 20, can also be any size
 im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name = screen_size[0]/square_size
 if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name, float):
     new_size = math.ceil(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the_variable_name) * square_size
@@ -38,15 +42,15 @@ cooldown = 150
 # pygame vars and stuff
 screen = pg.display.set_mode(screen_size)
 # surface = pg.Surface(screen_size, pg.SRCALPHA) # surely it'll be useful this time (it wasnt, i just feel bad deleting it again)
-pg.display.set_caption("A* pathfinding | CHRISTMAS EDITION!")
+pg.display.set_caption("A* pathfinding | CHRISTMAS EDITION! (press c to activate)")
 icon = pg.image.load("templogo.png")
 pg.display.set_icon(icon)
-# christmas_mode_image = pg.image.load("christmas_hat.png") # found a better solution that doesnt use this, great, awesome, good
+christmas_mode_image = pg.image.load("christmas_hat.png") # nevermind im a fucking genius
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 2.0.0", color=(40,40,40), antialias=True)
+ver_text = ver_font.render(f"version number 2.0.1", color=(40,40,40), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
@@ -101,6 +105,8 @@ def main():
     while running:
         now = pg.time.get_ticks()
         keys_pressed = pg.key.get_pressed()
+        if christmas: pg.display.set_icon(christmas_mode_image)
+        else: pg.display.set_icon(icon)
         #boilerplate
         events = pg.event.get()
         for event in events:
@@ -191,12 +197,15 @@ def main():
             christmas = not christmas
             last = pg.time.get_ticks()
 
+        if keys_pressed[pg.K_SPACE] and now - last >= cooldown / 2:
+            startstop()
+            last = pg.time.get_ticks()
+
         # draws the tiles with their fcost
         for t in tile_dict.values():
             t.draw(screen)
             if t.fCost() == float("inf"): text = font.render("0", True, (0, 0, 0))
             else: text = font.render(f"{t.fCost()}", True, (0, 0, 0))
-
             if christmas:
                 if not t.obstacle:
                     if t.path:
