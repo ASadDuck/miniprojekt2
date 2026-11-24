@@ -39,7 +39,7 @@ class Tile:
         if self.krampus:    return (255, 0, 0)
         # if self.explored:   return (150, 150, 150) #we use borders now
         # if self.path:       return (100, 200, 100)
-        if self.closed:     return (125, 125, 125)
+        if self.closed:     return (125, 125, 125) #i dont even think this is used
 
         return (255, 255, 255)
 

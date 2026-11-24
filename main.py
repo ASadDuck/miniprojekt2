@@ -1,6 +1,7 @@
 import random
 import sys
 import os
+import json
 
 import math
 from math import hypot
@@ -50,7 +51,9 @@ clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 2.1.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render("version number 2.1.1", color=(40,40,40), antialias=True)
+ver_font.set_point_size(50) #possibly the laziest way i've done something in this entire project
+debug_text = ver_font.render("DEBUG MODE ACTIVE!!!", color=(255,255,0), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
@@ -58,12 +61,14 @@ toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
                       hoverColour=(200,0,0), textHAlign= "centre")
 
 
-
 #sliders are impossible to make pretty, im giving up NOW. know i tried
 obst_slider = Slider(screen, 0, screen_size[1]+60, screen_size[0] // 3, 30, handleRadius=15, min=0, max=100, step=1, initial=25)
 num_output = TextBox(screen, screen_size[1]/2-obst_slider.getWidth()/3-10, obst_slider.getY(), obst_slider.getWidth()/3+10, obst_slider.getHeight()+10,
                          fontSize=25, textHAlign="centre", font=font)
 num_output.disable()
+
+with open("presets.json", "r+", encoding="utf-8") as file:
+    preset_file = json.load(file)
 
 #image stuff
 image_list = os.listdir("sprites")
@@ -95,6 +100,7 @@ def main():
     screen = pg.display.set_mode((screen_size[0]+80, screen_size[1]+120))
     fin_path = []
     christmas = False
+    debug = False
     array_names = ("Start", "Clear", "Pathway", "Mountain", "End", "Obstacle", "River", "Evil")
     preset_names = ("Over the\nHill", "Something wicked\nthis way\ncomes", "Avatar", "Load_1", "Load_2", "Load_3")
     painting_array = ButtonArray(screen, screen_size[0] // 2, screen_size[1], screen_size[0] // 2, 120, (2, 4),
@@ -217,6 +223,10 @@ def main():
             set_array_names(preset_array, labels[1])
             last = pg.time.get_ticks()
 
+        if keys_pressed[pg.K_d] and now - last >= cooldown / 2:
+            debug = not debug
+            last = pg.time.get_ticks()
+
         if keys_pressed[pg.K_SPACE] and now - last >= cooldown / 2:
             startstop()
             last = pg.time.get_ticks()
@@ -245,6 +255,9 @@ def main():
                     else:
                         screen.blit(treated_images[t.sprite()], (t.x, t.y))
             screen.blit(text, (t.x, t.y))
+
+        if debug:
+            screen.blit(debug_text, (0,0))
 
         screen.blit(ver_text, (0, screen.get_height()-ver_text.get_height()))
         pygame_widgets.update(events)
@@ -322,8 +335,6 @@ def manual_object(t):
 def map_pipeline():
     open_list.clear()
     closed_list.clear()
-
-
     tile_dict.clear()
     create_map()
     random_start_end()
@@ -352,6 +363,7 @@ def choose_preset(preset):
 
 def override_preset(preset):
     pass
+
 
 def christmas_mode(christmas):
     if christmas:
