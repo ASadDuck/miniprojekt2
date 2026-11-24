@@ -18,7 +18,7 @@ class Tile:
         self.krampus = False       #opt 8
         self.wice = False   #opt 7
         self.ice = False      #opt 6
-        self.pathway = False    #opt 5
+        self.motiv = False    #opt 5
 
         self.gCost = float("inf")
         self.hCost = 0
@@ -33,12 +33,12 @@ class Tile:
         if self.start:      return (0, 255, 0)
         if self.end:        return (255, 0, 0)
         if self.obstacle:   return (10, 10, 10)
-        if self.explored:   return (150, 150, 150)
-        if self.pathway:    return (71, 42, 31)
+        if self.motiv:      return (71, 42, 31)
         if self.ice:        return (0, 0, 200)
         if self.wice:       return (120, 120, 120)
         if self.krampus:    return (255, 0, 0)
-        if self.path:       return (100, 200, 100) #technically clear but wtv
+        # if self.explored:   return (150, 150, 150) #we use borders now
+        # if self.path:       return (100, 200, 100)
         if self.closed:     return (125, 125, 125)
 
         return (255, 255, 255)
@@ -46,7 +46,7 @@ class Tile:
     def sprite(self):
         if self.start:      return "start.png"
         if self.end:        return "endhouse.png"
-        # if self.pathway:    return (71, 42, 31) couldnt think of anything for this one
+        if self.motiv:      return "motivation.png"
         if self.ice:        return "ice.png"
         if self.wice:       return "brittle_ice.png"
         if self.krampus:    return "krampus.png"
@@ -58,7 +58,7 @@ class Tile:
     def state(self):
         if self.wice:   return 4
         if self.ice:      return 2
-        if self.pathway:    return 0.3
+        if self.motiv:    return 0.3
         if self.krampus:       return 999999
         return 1
 

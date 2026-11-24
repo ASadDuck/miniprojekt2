@@ -50,18 +50,13 @@ clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render(f"version number 2.0.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render(f"version number 2.1.1", color=(40,40,40), antialias=True)
 
 
 toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
                       text="Toggle Start", onClick=lambda: startstop(), pressedColour=(200,200,0), colour=(200,0,0),
                       hoverColour=(200,0,0), textHAlign= "centre")
 
-painting_array = ButtonArray(screen, screen_size[0]//2, screen_size[1], screen_size[0] // 2, 120, (2,4), textHAlign= "centre",
-                             texts=("Start","Clear",    "Pathway",  "Weak Ice",
-                                    "End",  "Obstacle", "Ice",      "Krampus"),border=5,
-                             onClicks=(lambda: set_paint("start"),lambda: set_paint("clear"),lambda: set_paint("path"),lambda: set_paint("Wice"),
-                                       lambda: set_paint("end"),lambda: set_paint("obst"),lambda: set_paint("ice"),lambda: set_paint("krampus")))
 
 
 #sliders are impossible to make pretty, im giving up NOW. know i tried
@@ -76,7 +71,6 @@ treated_images = {}
 explored_images = {}
 fin_images = {}
 for image in image_list:
-    print(image)
     curmage = pg.image.load(f"sprites/{image}").convert()
     curmage = pg.transform.smoothscale(curmage, (square_size, square_size))
     curmage.set_colorkey((0,0,0))
@@ -98,15 +92,38 @@ def main():
     last = pg.time.get_ticks()
     running = True
     map_pipeline()
-    screen = pg.display.set_mode((screen_size[0], screen_size[1]+120))
+    screen = pg.display.set_mode((screen_size[0]+80, screen_size[1]+120))
     fin_path = []
     christmas = False
+    array_names = ("Start", "Clear", "Pathway", "Mountain", "End", "Obstacle", "River", "Evil")
+    preset_names = ("Over the\nHill", "Something wicked\nthis way\ncomes", "Avatar", "Load_1", "Load_2", "Load_3")
+    painting_array = ButtonArray(screen, screen_size[0] // 2, screen_size[1], screen_size[0] // 2, 120, (2, 4),
+                                 textHAlign="centre",
+                                 texts=array_names, border=5,
+                                 onClicks=(lambda: set_paint("start"), lambda: set_paint("clear"),
+                                           lambda: set_paint("motiv"), lambda: set_paint("Wice"),
+                                           lambda: set_paint("end"), lambda: set_paint("obst"),
+                                           lambda: set_paint("ice"), lambda: set_paint("krampus")))
+
+    preset_array = ButtonArray(screen, screen_size[0], 0, 80, screen_size[1], (1,6),
+                               textHAlign="centre", textVAlign="centre", #this just doesnt work as i want it to, and adding some ugly function to fix it is not worth it to me
+                               texts=preset_names, border=2,
+                               onClicks=(lambda: choose_preset("mf_line"), lambda: choose_preset("ambush"),
+                                         lambda: choose_preset("donut"), lambda: choose_preset("save_1"),
+                                         lambda: choose_preset("save_2"), lambda: choose_preset("save_3"))
+                               )
+    save_array = ButtonArray(screen, screen_size[0], screen_size[1], 80, screen.get_height() - screen_size[1], (1,3),
+                               textHAlign="centre",
+                               texts=("Save_1", "Save_2", "Save_3"), border=2,
+                               onClicks=(lambda: override_preset("save_1"), lambda: override_preset("save_2"),
+                                         lambda: override_preset("save_3"))
+                               )
 
     while running:
         now = pg.time.get_ticks()
         keys_pressed = pg.key.get_pressed()
-        if christmas: pg.display.set_icon(christmas_mode_image)
-        else: pg.display.set_icon(icon)
+
+
         #boilerplate
         events = pg.event.get()
         for event in events:
@@ -173,9 +190,9 @@ def main():
                 tile_dict[clicked_tile].obstacle = True
             if mouse_paint == "clear":
                 tile_dict[clicked_tile].reset()
-            if mouse_paint == "path":
+            if mouse_paint == "motiv":
                 tile_dict[clicked_tile].reset()
-                tile_dict[clicked_tile].pathway = True
+                tile_dict[clicked_tile].motiv = True
             if mouse_paint == "ice":
                 tile_dict[clicked_tile].reset()
                 tile_dict[clicked_tile].ice = True
@@ -195,6 +212,9 @@ def main():
 
         if keys_pressed[pg.K_c] and now - last >= cooldown/2:
             christmas = not christmas
+            labels = christmas_mode(christmas)
+            set_array_names(painting_array, labels[0])
+            set_array_names(preset_array, labels[1])
             last = pg.time.get_ticks()
 
         if keys_pressed[pg.K_SPACE] and now - last >= cooldown / 2:
@@ -203,7 +223,13 @@ def main():
 
         # draws the tiles with their fcost
         for t in tile_dict.values():
-            t.draw(screen)
+            if t.path:
+                t.draw(screen)
+                pg.draw.rect(screen, (0, 200, 0), t.rect, 3)
+            elif t.explored and not t.start and not t.end:
+                t.draw(screen)
+                pg.draw.rect(screen, (20, 20, 20), t.rect, 3)
+            else: t.draw(screen)
             if t.fCost() == float("inf"): text = font.render("0", True, (0, 0, 0))
             else: text = font.render(f"{t.fCost()}", True, (0, 0, 0))
             if christmas:
@@ -320,6 +346,30 @@ def startstop():
 def set_paint(state):
     global mouse_paint
     mouse_paint = state
+
+def choose_preset(preset):
+    pass
+
+def override_preset(preset):
+    pass
+
+def christmas_mode(christmas):
+    if christmas:
+        preset_names = ("The Fine\nLine", "Ambush", "Jack Frost", "Load_1", "Load_2", "Load_3")
+        array_names = ("Start", "Clear", "Motivation", "Weak Ice", "End", "Obstacle", "Ice", "Krampus")
+        pg.display.set_icon(christmas_mode_image)
+    else:
+        preset_names = ("Over the\nHill", "Something wicked\nthis way\ncomes", "Avatar", "Load_1", "Load_2", "Load_3")
+        array_names = ("Start", "Clear", "Pathway", "Mountain", "End", "Obstacle", "River", "Evil")
+        pg.display.set_icon(icon)
+    return (array_names, preset_names)
+
+def set_array_names(butt_array, names):
+    for butt, name in zip(butt_array.buttons, names):
+        butt.string = name
+        butt.text = butt.font.render(name, True, butt.textColour)
+        butt.textRect = butt.text.get_rect(center=butt.textRect.center)
+
 
 
 #for elliott, it's "Out Of Bounds"
