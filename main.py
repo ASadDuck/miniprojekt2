@@ -50,8 +50,9 @@ christmas_mode_image = pg.image.load("christmas_hat.png") # nevermind im a fucki
 clock = pg.time.Clock()
 mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
+not_square_font = pg.font.Font("calibri-regular.ttf", abs(20))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render("version number 2.1.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render("version number 2.2.1", color=(40,40,40), antialias=True)
 ver_font.set_point_size(50) #possibly the laziest way i've done something in this entire project
 debug_text = ver_font.render("DEBUG MODE ACTIVE!!!", color=(255,255,0), antialias=True)
 
@@ -64,11 +65,9 @@ toggle_start = Button(screen, 0, screen_size[1], screen_size[0] // 2, 60,
 #sliders are impossible to make pretty, im giving up NOW. know i tried
 obst_slider = Slider(screen, 0, screen_size[1]+60, screen_size[0] // 3, 30, handleRadius=15, min=0, max=100, step=1, initial=25)
 num_output = TextBox(screen, screen_size[1]/2-obst_slider.getWidth()/3-10, obst_slider.getY(), obst_slider.getWidth()/3+10, obst_slider.getHeight()+10,
-                         fontSize=25, textHAlign="centre", font=font)
+                         fontSize=25, textHAlign="centre", font=not_square_font)
 num_output.disable()
 
-with open("presets.json", "r+", encoding="utf-8") as file:
-    preset_file = json.load(file)
 
 #image stuff
 image_list = os.listdir("sprites")
@@ -359,10 +358,31 @@ def set_paint(state):
     mouse_paint = state
 
 def choose_preset(preset):
-    pass
+    global tile_dict
+    global open_list
+    with open("presets.json", "w", encoding="utf-8") as file:
+        preset_file = json.load(file)
+        tile_dict = preset_file[preset]
+    for t in tile_dict:
+        if t.start:
+            open_list.clear()
+            open_list.append(t)
+
+
 
 def override_preset(preset):
-    pass
+    temp_dict = tile_dict.copy()
+    for t in temp_dict:
+        temp_dict[t].explored = False
+        temp_dict[t].closed = False
+        temp_dict[t].hCost = 0
+        if not temp_dict[t].start:
+            temp_dict[t].gCost = float("inf")
+
+        with open("presets.json", "w", encoding="utf-8") as file:
+            preset_file = json.load(file)
+            preset_file[preset] = temp_dict
+
 
 
 def christmas_mode(christmas):
