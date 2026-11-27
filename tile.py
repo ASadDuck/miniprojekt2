@@ -36,7 +36,7 @@ class Tile:
         if self.motiv:      return (71, 42, 31)
         if self.ice:        return (0, 0, 200)
         if self.wice:       return (120, 120, 120)
-        if self.krampus:    return (255, 0, 0)
+        if self.krampus:    return (128, 0, 128)
         # if self.explored:   return (150, 150, 150) #we use borders now
         # if self.path:       return (100, 200, 100)
         if self.closed:     return (125, 125, 125) #i dont even think this is used

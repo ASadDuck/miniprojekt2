@@ -19,7 +19,7 @@ pg.init()
 # sys.setrecursionlimit(200000)
 
 "ATTENTION!!!! VARS YOU SHOULD CHANGE AND PLAY AROUND WITH HERE"
-square_size = 50 # increase  recursion limit for squares smaller than 20, can also be any size
+square_size = 25 # increase  recursion limit for squares smaller than 20, can also be any size
 "yeah that's it, everything else can be fiddled with in the program"
 
 # own vars
@@ -30,11 +30,15 @@ if isinstance(im_not_creative_enough_to_think_of_a_name_right_now_so_this_is_the
     screen_size = (new_size, new_size)
 active = False
 mouse_paint = None
-
+smallest_state = 1
 
 open_list = []
 closed_list = []
 # object_perc = 25 replaced with the value from obstslider
+types = ("start", "end", "obstacle", "motiv", "ice", "wice", "krampus")
+with open("presets.json", "r", encoding="utf-8") as file:
+    preset_file = json.load(file)
+debug = False
 
 print(screen_size)
 tile_dict = {}
@@ -52,7 +56,7 @@ mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 not_square_font = pg.font.Font("calibri-regular.ttf", abs(20))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render("version number 2.2.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render("version number 3.0.0", color=(40,40,40), antialias=True)
 ver_font.set_point_size(50) #possibly the laziest way i've done something in this entire project
 debug_text = ver_font.render("DEBUG MODE ACTIVE!!!", color=(255,255,0), antialias=True)
 
@@ -93,13 +97,14 @@ for image in image_list:
 
 
 def main():
+    global debug
     last = pg.time.get_ticks()
     running = True
     map_pipeline()
     screen = pg.display.set_mode((screen_size[0]+80, screen_size[1]+120))
     fin_path = []
     christmas = False
-    debug = False
+
     array_names = ("Start", "Clear", "Pathway", "Mountain", "End", "Obstacle", "River", "Evil")
     preset_names = ("Over the\nHill", "Something wicked\nthis way\ncomes", "Avatar", "Load_1", "Load_2", "Load_3")
     painting_array = ButtonArray(screen, screen_size[0] // 2, screen_size[1], screen_size[0] // 2, 120, (2, 4),
@@ -168,7 +173,7 @@ def main():
                             continue
                         if n in closed_list:
                             continue
-                        new_gCost = tile_dict[q].gCost + round(hypot(x, y) * 10)
+                        new_gCost = tile_dict[q].gCost + round(hypot(x, y) * 10 * tile_dict[n].state())
                         if new_gCost >= tile_dict[n].gCost:
                             continue
                         tile_dict[n].gCost = new_gCost
@@ -342,12 +347,15 @@ def map_pipeline():
 def h_cost(cur_tile):
     dx = abs(cur_tile[0] - end_tile[0])
     dy = abs(cur_tile[1] - end_tile[1])
-    return int(10 * (dx + dy) + (14 - 2 * 10) * min(dx, dy)) * tile_dict[cur_tile].state()
+    return int((10 * (dx + dy) + (14 - 2 * 10) * min(dx, dy)) * smallest_state)
 
 def startstop():
-    global active
+    global active, smallest_state
     active = not active
-    if active: color = (0,200,0)
+    if active:
+        smallest_state = min((t.state() for t in tile_dict.values()
+                        if not t.obstacle and not t.start), default = 1)
+        color = (0,200,0)
     else: color = (200,0,0) #not unreachable, your IDE lies to you
     toggle_start.hoverColour = color
     toggle_start.colour = color
@@ -358,30 +366,35 @@ def set_paint(state):
     mouse_paint = state
 
 def choose_preset(preset):
-    global tile_dict
-    global open_list
-    with open("presets.json", "w", encoding="utf-8") as file:
-        preset_file = json.load(file)
-        tile_dict = preset_file[preset]
-    for t in tile_dict:
-        if t.start:
-            open_list.clear()
-            open_list.append(t)
-
-
+    if debug:
+        override_preset(preset)
+        return
+    if not preset_file[preset]: return
+    global start_tile, end_tile
+    open_list.clear()
+    closed_list.clear()
+    tile_dict.clear()
+    create_map()
+    for key, flags in preset_file[preset].items():
+        pos = tuple(map(float, key.split(",")))
+        if oob(pos):                    # preset saved at a different square_size
+            continue
+        for f in flags:
+            setattr(tile_dict[pos], f, True)
+        if "start" in flags: start_tile = pos
+        if "end" in flags: end_tile = pos
+    tile_dict[start_tile].gCost = 0
+    open_list.append(start_tile)
 
 def override_preset(preset):
-    temp_dict = tile_dict.copy()
-    for t in temp_dict:
-        temp_dict[t].explored = False
-        temp_dict[t].closed = False
-        temp_dict[t].hCost = 0
-        if not temp_dict[t].start:
-            temp_dict[t].gCost = float("inf")
-
-        with open("presets.json", "w", encoding="utf-8") as file:
-            preset_file = json.load(file)
-            preset_file[preset] = temp_dict
+    data = {}
+    for (x, y), t in tile_dict.items():
+        flags = [f for f in types if getattr(t, f, False)]
+        if flags:
+            data[f"{x},{y}"] = flags
+    preset_file[preset] = data          # replace, not append
+    with open("presets.json", "w", encoding="utf-8") as f:
+        json.dump(preset_file, f, indent=4)
 
 
 
