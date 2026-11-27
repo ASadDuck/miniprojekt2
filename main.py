@@ -16,7 +16,7 @@ import tile
 
 pg.init()
 
-# sys.setrecursionlimit(200000)
+sys.setrecursionlimit(200000)
 
 "ATTENTION!!!! VARS YOU SHOULD CHANGE AND PLAY AROUND WITH HERE"
 square_size = 25 # increase  recursion limit for squares smaller than 20, can also be any size
@@ -39,6 +39,7 @@ types = ("start", "end", "obstacle", "motiv", "ice", "wice", "krampus")
 with open("presets.json", "r", encoding="utf-8") as file:
     preset_file = json.load(file)
 debug = False
+swapped = False
 
 print(screen_size)
 tile_dict = {}
@@ -56,7 +57,7 @@ mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 not_square_font = pg.font.Font("calibri-regular.ttf", abs(20))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render("version number 3.0.0", color=(40,40,40), antialias=True)
+ver_text = ver_font.render("version number 3.0.1", color=(40,40,40), antialias=True)
 ver_font.set_point_size(50) #possibly the laziest way i've done something in this entire project
 debug_text = ver_font.render("DEBUG MODE ACTIVE!!!", color=(255,255,0), antialias=True)
 
@@ -188,30 +189,29 @@ def main():
 
             clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
             last = pg.time.get_ticks()
-            print(f"tile: {clicked_tile}, paint: {mouse_paint}")
-            if oob(clicked_tile) or active:
-                continue
-            if mouse_paint == "start":
-                swap_start(clicked_tile)
-            if mouse_paint == "end":
-                swap_end(clicked_tile)
-            if mouse_paint == "obst" and not tile_dict[clicked_tile].start and not tile_dict[clicked_tile].end:
-                tile_dict[clicked_tile].reset()
-                tile_dict[clicked_tile].obstacle = True
-            if mouse_paint == "clear":
-                tile_dict[clicked_tile].reset()
-            if mouse_paint == "motiv":
-                tile_dict[clicked_tile].reset()
-                tile_dict[clicked_tile].motiv = True
-            if mouse_paint == "ice":
-                tile_dict[clicked_tile].reset()
-                tile_dict[clicked_tile].ice = True
-            if mouse_paint == "Wice":
-                tile_dict[clicked_tile].reset()
-                tile_dict[clicked_tile].wice = True
-            if mouse_paint == "krampus":
-                tile_dict[clicked_tile].reset()
-                tile_dict[clicked_tile].krampus = True
+            # print(f"tile: {clicked_tile}, paint: {mouse_paint}, oob:{oob(clicked_tile)}")
+            if not oob(clicked_tile) and not active:
+                if mouse_paint == "start":
+                    swap_start(clicked_tile)
+                if mouse_paint == "end":
+                    swap_end(clicked_tile)
+                if mouse_paint == "obst" and not tile_dict[clicked_tile].start and not tile_dict[clicked_tile].end:
+                    tile_dict[clicked_tile].reset()
+                    tile_dict[clicked_tile].obstacle = True
+                if mouse_paint == "clear":
+                    tile_dict[clicked_tile].reset()
+                if mouse_paint == "motiv":
+                    tile_dict[clicked_tile].reset()
+                    tile_dict[clicked_tile].motiv = True
+                if mouse_paint == "ice":
+                    tile_dict[clicked_tile].reset()
+                    tile_dict[clicked_tile].ice = True
+                if mouse_paint == "Wice":
+                    tile_dict[clicked_tile].reset()
+                    tile_dict[clicked_tile].wice = True
+                if mouse_paint == "krampus":
+                    tile_dict[clicked_tile].reset()
+                    tile_dict[clicked_tile].krampus = True
 
         num_output.setText(f"{obst_slider.getValue()}%")
         #resets board
@@ -220,22 +220,23 @@ def main():
             map_pipeline()
             last = pg.time.get_ticks()
 
-        if keys_pressed[pg.K_c] and now - last >= cooldown/2:
+        if keys_pressed[pg.K_c] and now - last >= cooldown:
             christmas = not christmas
             labels = christmas_mode(christmas)
             set_array_names(painting_array, labels[0])
             set_array_names(preset_array, labels[1])
             last = pg.time.get_ticks()
 
-        if keys_pressed[pg.K_d] and now - last >= cooldown / 2:
+        if keys_pressed[pg.K_d] and now - last >= cooldown:
             debug = not debug
             last = pg.time.get_ticks()
 
-        if keys_pressed[pg.K_SPACE] and now - last >= cooldown / 2:
+        if keys_pressed[pg.K_SPACE] and now - last >= cooldown:
             startstop()
             last = pg.time.get_ticks()
 
         # draws the tiles with their fcost
+
         for t in tile_dict.values():
             if t.path:
                 t.draw(screen)
@@ -297,6 +298,11 @@ def random_start_end():
 def swap_start(t):
     global start_tile
     if t == start_tile or oob(t): return
+    global end_tile, swapped
+    if t == end_tile and not swapped:
+        swapped = True
+        swap_end(start_tile)
+    swapped = False
 
     tile_dict[start_tile].gCost = float("inf")
     tile_dict[start_tile].start = False
@@ -312,6 +318,11 @@ def swap_start(t):
 def swap_end(t):
     global end_tile
     if t == end_tile or oob(t): return
+    global start_tile, swapped
+    if t == start_tile and not swapped:
+        swapped = True
+        swap_start(end_tile)
+    swapped = False
 
     tile_dict[end_tile].end = False
     end_tile = t
