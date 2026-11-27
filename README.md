@@ -54,8 +54,8 @@ As far as I can see, the programs fulfills all the requirements and fits the des
 
 Compared to miniprojekt 1, this was certainly harder. However, it allowed for more creativity, which is always a positive in my book. Even when considering how much AI was used here contra with the Clock, I'm still leaning toward this project being more fun to do, despite being a lot uglier on the backend and design-wise. 
 
-![program but boring](Pathfinding AStar boring.png "Boring")
-![program but awesome](Pathfinding AStar christmas.png "Boring")
+![program but boring](Pathfinding_AStar_boring.png "Boring")
+![program but awesome](Pathfinding_AStar_christmas.png "Boring")
 
 ##### Credits
 temp_logo.png by [@Spiderccino](https://x.com/Spiderccino/status/2108257291288092836) on Twitter (temp got promoted to perm cause i was lazy) 
