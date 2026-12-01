@@ -58,7 +58,7 @@ class Tile:
     def state(self):
         if self.wice:   return 4
         if self.ice:      return 2
-        if self.motiv:    return 0.3
+        if self.motiv:    return 0.5
         if self.krampus:       return 999999
         return 1
 

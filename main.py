@@ -57,7 +57,7 @@ mouse = pg.mouse
 font = pg.font.Font("calibri-regular.ttf", abs(square_size//2))
 not_square_font = pg.font.Font("calibri-regular.ttf", abs(20))
 ver_font = pg.font.Font("calibri-regular.ttf", 20)
-ver_text = ver_font.render("version number 3.0.1", color=(40,40,40), antialias=True)
+ver_text = ver_font.render("version number 3.1.0", color=(40,40,40), antialias=True)
 ver_font.set_point_size(50) #possibly the laziest way i've done something in this entire project
 debug_text = ver_font.render("DEBUG MODE ACTIVE!!!", color=(255,255,0), antialias=True)
 
@@ -190,11 +190,13 @@ def main():
             clicked_tile = (cur_pos[0]//square_size, cur_pos[1]//square_size)
             last = pg.time.get_ticks()
             # print(f"tile: {clicked_tile}, paint: {mouse_paint}, oob:{oob(clicked_tile)}")
-            if not oob(clicked_tile) and not active:
+            if not oob(clicked_tile):
                 if mouse_paint == "start":
                     swap_start(clicked_tile)
+                    reset()
                 if mouse_paint == "end":
                     swap_end(clicked_tile)
+                    reset()
                 if mouse_paint == "obst" and not tile_dict[clicked_tile].start and not tile_dict[clicked_tile].end:
                     tile_dict[clicked_tile].reset()
                     tile_dict[clicked_tile].obstacle = True
@@ -215,7 +217,7 @@ def main():
 
         num_output.setText(f"{obst_slider.getValue()}%")
         #resets board
-        if mouse.get_pressed(num_buttons=3)[2] and now - last >= cooldown:
+        if (mouse.get_pressed(num_buttons=3)[2] or keys_pressed[pg.K_r]) and now - last >= cooldown:
             fin_path.clear()
             map_pipeline()
             last = pg.time.get_ticks()
@@ -297,7 +299,7 @@ def random_start_end():
 
 def swap_start(t):
     global start_tile
-    if t == start_tile or oob(t): return
+    if oob(t): return
     global end_tile, swapped
     if t == end_tile and not swapped:
         swapped = True
@@ -317,7 +319,7 @@ def swap_start(t):
 
 def swap_end(t):
     global end_tile
-    if t == end_tile or oob(t): return
+    if oob(t): return
     global start_tile, swapped
     if t == start_tile and not swapped:
         swapped = True
@@ -348,6 +350,8 @@ def manual_object(t):
 
 #shitty pipeline, some clears are somewhere else. go hunt
 def map_pipeline():
+    global smallest_state
+    smallest_state = 1
     open_list.clear()
     closed_list.clear()
     tile_dict.clear()
@@ -426,7 +430,20 @@ def set_array_names(butt_array, names):
         butt.text = butt.font.render(name, True, butt.textColour)
         butt.textRect = butt.text.get_rect(center=butt.textRect.center)
 
+# this doesn't work, look at the mess that came before the REAL reset
+# def reset_progress():
+#     for t in tile_dict:
+#         cur_tile = tile_dict[t]
+#         cur_tile.explored = False
+#         cur_tile.path = False
+#         if not (cur_tile.start or cur_tile.end):
+#             cur_tile.hCost = 0
+#             cur_tile.gCost = float("inf")
+#             cur_tile.parent = None
 
+def reset():
+    override_preset("temp")
+    choose_preset("temp")
 
 #for elliott, it's "Out Of Bounds"
 def oob(tile):
